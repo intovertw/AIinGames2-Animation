@@ -1,8 +1,6 @@
-using Unity.Hierarchy;
-using UnityEditor;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.UIElements;
 
 public class EnemyNavMeshAI : MonoBehaviour
 {
@@ -43,10 +41,6 @@ public class EnemyNavMeshAI : MonoBehaviour
     private int patrolIndex;
     private float waitTimer;
 
-    //SHUT THE FUCK UP! STOP TYPING SO LOUD ON YOUR FUCKING KEYBOARD YOU'RE TYPING WITH TWO FINGERS!!!!!!!!
-    //YOU LOOK LIKE A TWELVE YEAR OLD MADE ITS WAY INTO COLLEGE OVERSIZED SHIRT ASS OUT FALLING OUT PANTS LOOKIN ASS RETARD SHAVE OR SOMETHING HOLY SHIT 
-    //man im pissed ugh i hate loud typers
-
     private bool HasPatrolPoints
     {
         get
@@ -66,18 +60,18 @@ public class EnemyNavMeshAI : MonoBehaviour
     {
         if (HasPatrolPoints)
         {
-
+            ChangeState(EnemyStates.Patrol);
+        }
+        else
+        {
+            ChangeState(EnemyStates.Idle);
         }
     }
 
-    private void Update(EnemyStates newState)
+    private void Update()
     {
-        if (stateInitialized && currentState == newState)
-        {
-            return;
-        }
-        stateInitialized = true;
-        currentState = newState;
+        CheckForPlayer();
+        UpdateAnimation();
 
         switch (currentState)
         {
@@ -95,21 +89,30 @@ public class EnemyNavMeshAI : MonoBehaviour
 
     private void CheckForPlayer()
     {
+        if(player == null) { return; }
+
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
         if(currentState != EnemyStates.Chase && distanceToPlayer <= chaseRange)
         {
             ChangeState(EnemyStates.Chase);
         }
-        else if(currentState == EnemyStates.Chase && distanceToPlayer <= loseRange)
+        else if(currentState == EnemyStates.Chase && distanceToPlayer >= loseRange)
         {
             ChangeState(EnemyStates.Patrol);
         }
     }
 
-    private void ChangeState (EnemyStates currentState)
+    private void ChangeState (EnemyStates newState)
     {
-        switch(currentState)
+        if (stateInitialized && currentState == newState)
+        {
+            return;
+        }
+        stateInitialized = true;
+        currentState = newState;
+
+        switch (currentState)
         {
             case EnemyStates.Idle:
                 EnterIdle();
@@ -157,7 +160,27 @@ public class EnemyNavMeshAI : MonoBehaviour
 
     private void ChooseNextPatrolPoint()
     {
-        patrolIndex++;
+        if (!HasPatrolPoints) { return; }
+
+        if(randomPatrol && patrolPoints.Length > 1)
+        {
+            int nextIndex = patrolIndex;
+            while(nextIndex == patrolIndex)
+            {
+                nextIndex = Random.Range(0, patrolPoints.Length);
+            }
+
+            patrolIndex = nextIndex;
+        }
+        else
+        {
+            patrolIndex++;
+
+            if(patrolIndex >= patrolPoints.Length)
+            {
+                patrolIndex = 0;
+            }
+        }
     }
 
     //All Enemy States (Idle, Patrol, Chase)
@@ -170,33 +193,102 @@ public class EnemyNavMeshAI : MonoBehaviour
     }
     private void UpdateIdle()
     {
-
+        
     }
 
     private void EnterPatrol()
     {
         _agent.isStopped = false;
-        _agent.angularSpeed = walkSpeed;
+        _agent.speed = walkSpeed;
         _agent.stoppingDistance = patrolStoppingDistance;
-        waitTimer = waypointBreakTime;
+        waitTimer = 0;
+
+        SetCurrentPatrolDestination();
     }
     private void UpdatePatrol()
     {
+        if (!HasPatrolPoints)
+        {
+            ChangeState(EnemyStates.Idle);
+            return; // :)
+        }
+        if (!ReachedDestination())
+        {
+            return; 
+        }
 
+        _agent.isStopped = true;
+        waitTimer += Time.deltaTime;
+        if(waitTimer >= waypointBreakTime)
+        {
+            waitTimer = 0;
+            ChooseNextPatrolPoint();
+            _agent.isStopped = false;
+            SetCurrentPatrolDestination();
+        }
     }
 
     private void EnterChase()
     {
         _agent.isStopped = false;
-        _agent.angularSpeed = runSpeed;
+        _agent.speed = runSpeed;
         _agent.stoppingDistance = chaseStoppingDistance;
         waitTimer = 0;
     }
     private void UpdateChase()
     {
+        float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
+        if(player == null)
+        {
+            if (HasPatrolPoints)
+            {
+                //09957324959
+                ChangeState(EnemyStates.Patrol);
+            }
+            else
+            {
+                ChangeState(EnemyStates.Idle);
+            }
+        }
+
+        if(distanceToPlayer <= chaseStoppingDistance)
+        {
+            _agent.isStopped = true;
+            _agent.ResetPath();
+
+            //attack this guy, kill please
+            //ATTACK STATE ACTIVITY STARTS HERE UGH I HATE THIS MAN CAN I JUST BE PUT OUT OF MY MISERY
+            //or better yet BE PUT IN THE WOODS UNDER A SECOND LIFE SO I CAN CODE AND CREATE FREELY WITHOUT MONEY I WILL LIVE IN THE WOODS
+            //AND I WILL HUNT AND GATHER AND WIFI
+        }
+        else
+        {
+            _agent.isStopped = false;
+            _agent.SetDestination(player.position);
+        }
     }
 
+    //Animation
+    private void UpdateAnimation()
+    {
+        float animationSpeed = 0;
+
+        bool isMoving = _agent.velocity.magnitude > 0.05f && !_agent.isStopped;
+
+        if(currentState == EnemyStates.Patrol && isMoving)
+        {
+            animationSpeed = 0.11f;
+        }
+        else if(currentState == EnemyStates.Chase && isMoving)
+        {
+            animationSpeed = 0.76f;
+        }
+
+        _animator.SetFloat("Speed", animationSpeed, animationDampTimer, Time.deltaTime);
+    }
+
+    //Gizmos
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.red;

@@ -207,6 +207,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &58645480
 MeshFilter:
@@ -272,15 +273,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.5045052
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.00000047683716
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4.7666
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -328,9 +329,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 222005601}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 222005603}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0443c74e9cf544d4d9b8d18dee5a1c8a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 222005605}
@@ -384,18 +382,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!114 &222005603
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 222005600}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c9472e73a59274b9b8da79d72004bd8b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.AI.Navigation.Samples::Unity.AI.Navigation.Samples.ClickToMove
 --- !u!114 &222005605
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -425,7 +411,7 @@ MonoBehaviour:
   waypointBreakTime: 3
   randomPatrol: 0
   speedParameter: Speed
-  animationDampTimer: 0.5
+  animationDampTimer: 0.1
 --- !u!1 &281379706
 GameObject:
   m_ObjectHideFlags: 0
@@ -469,7 +455,6 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
-  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -595,19 +580,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 20.411, y: 0, z: 0}
---- !u!114 &519420033
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 519420028}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 809212c8ae3ae12409736ad414e62592, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
-  player: {fileID: 0}
 --- !u!1 &636724334
 GameObject:
   m_ObjectHideFlags: 0
@@ -697,6 +669,7 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!33 &636724337
 MeshFilter:
@@ -871,14 +844,14 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1757043695}
   m_Enabled: 1
-  serializedVersion: 11
+  serializedVersion: 12
   m_Type: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Intensity: 1
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
-  m_CookieSize: 10
+  m_CookieSize2D: {x: 10, y: 10}
   m_Shadows:
     m_Type: 1
     m_Resolution: -1
