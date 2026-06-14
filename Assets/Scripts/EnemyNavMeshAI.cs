@@ -8,7 +8,8 @@ public class EnemyNavMeshAI : MonoBehaviour
     {
         Idle,
         Patrol,
-        Chase
+        Chase,
+        Attack
     }
 
     [Header("References")]
@@ -23,7 +24,7 @@ public class EnemyNavMeshAI : MonoBehaviour
     [SerializeField] float walkSpeed = 2f;
     [SerializeField] float runSpeed = 4f;
     [SerializeField] float patrolStoppingDistance = 0.2f;
-    [SerializeField] float chaseStoppingDistance = 1.0f;
+    [SerializeField] float chaseStoppingDistance = 2.0f;
     [SerializeField] float waypointReachDistance = .5f;
 
     [Header("Miscellaneous")]
@@ -70,6 +71,8 @@ public class EnemyNavMeshAI : MonoBehaviour
 
     private void Update()
     {
+        Debug.Log(currentState);
+
         CheckForPlayer();
         UpdateAnimation();
 
@@ -84,6 +87,9 @@ public class EnemyNavMeshAI : MonoBehaviour
             case EnemyStates.Chase:
                 UpdateChase();
                 break;
+            case EnemyStates.Attack:
+                UpdateAttack();
+                break;
         }
     }
 
@@ -93,7 +99,7 @@ public class EnemyNavMeshAI : MonoBehaviour
 
         float distanceToPlayer = Vector3.Distance(transform.position, player.position);
 
-        if(currentState != EnemyStates.Chase && distanceToPlayer <= chaseRange)
+        if(currentState != EnemyStates.Chase && distanceToPlayer <= chaseRange && distanceToPlayer > chaseStoppingDistance)
         {
             ChangeState(EnemyStates.Chase);
         }
@@ -122,6 +128,9 @@ public class EnemyNavMeshAI : MonoBehaviour
                 break;
             case EnemyStates.Chase:
                 EnterChase();
+                break;
+            case EnemyStates.Attack:
+                EnterAttack();
                 break;
         }
     }
@@ -187,17 +196,21 @@ public class EnemyNavMeshAI : MonoBehaviour
 
     private void EnterIdle()
     {
+        //Debug.Log("Entered Idle");
+
         _agent.isStopped = true;
         _agent.ResetPath();
         waitTimer = 0;
     }
     private void UpdateIdle()
     {
-        
+        // blehhh
     }
 
     private void EnterPatrol()
     {
+        //Debug.Log("Entered Patrol");
+
         _agent.isStopped = false;
         _agent.speed = walkSpeed;
         _agent.stoppingDistance = patrolStoppingDistance;
@@ -230,6 +243,8 @@ public class EnemyNavMeshAI : MonoBehaviour
 
     private void EnterChase()
     {
+        //Debug.Log("Entered Chase");
+
         _agent.isStopped = false;
         _agent.speed = runSpeed;
         _agent.stoppingDistance = chaseStoppingDistance;
@@ -243,7 +258,6 @@ public class EnemyNavMeshAI : MonoBehaviour
         {
             if (HasPatrolPoints)
             {
-                //09957324959
                 ChangeState(EnemyStates.Patrol);
             }
             else
@@ -252,21 +266,29 @@ public class EnemyNavMeshAI : MonoBehaviour
             }
         }
 
-        if(distanceToPlayer <= chaseStoppingDistance)
+        //attack this man
+        if(distanceToPlayer <= chaseStoppingDistance && currentState != EnemyStates.Attack)
         {
-            _agent.isStopped = true;
-            _agent.ResetPath();
-
-            //attack this guy, kill please
-            //ATTACK STATE ACTIVITY STARTS HERE UGH I HATE THIS MAN CAN I JUST BE PUT OUT OF MY MISERY
-            //or better yet BE PUT IN THE WOODS UNDER A SECOND LIFE SO I CAN CODE AND CREATE FREELY WITHOUT MONEY I WILL LIVE IN THE WOODS
-            //AND I WILL HUNT AND GATHER AND WIFI
+            ChangeState(EnemyStates.Attack);
         }
         else
         {
             _agent.isStopped = false;
             _agent.SetDestination(player.position);
         }
+    }
+
+    private void EnterAttack()
+    {
+        //Debug.Log("Entered Attack");
+
+        _agent.isStopped = true;
+        _agent.ResetPath();
+        waitTimer = 0;
+    }
+    private void UpdateAttack()
+    {
+        Debug.Log("I AM KILLING THIS MAN!!!! ONE MILLION DAMAGE");
     }
 
     //Animation
@@ -284,7 +306,16 @@ public class EnemyNavMeshAI : MonoBehaviour
         {
             animationSpeed = 0.76f;
         }
-
+        
+        if(currentState == EnemyStates.Attack)
+        {
+            _animator.SetBool("Attack", true);
+        }
+        else
+        {
+            _animator.SetBool("Attack", false);
+        }
+        
         _animator.SetFloat("Speed", animationSpeed, animationDampTimer, Time.deltaTime);
     }
 
